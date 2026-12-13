@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lapak Kampus — Jual-Beli, Tawar & Barter Antarmahasiswa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        campus: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        /* Hide scrollbar for category pills on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- SEPARATE LOGIN PAGE VIEW (SHOWN FIRST BEFORE ENTERING HOME)           -->
+    <!-- ===================================================================== -->
+    <section id="login-page" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-emerald-50 via-white to-slate-100">
+        <!-- Top Minimal Header -->
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-campus-600 flex items-center justify-center text-white shadow-xs">
+                    <i data-lucide="store" class="w-5 h-5"></i>
+                </div>
+                <span class="font-extrabold text-lg tracking-tight text-slate-900">Lapak <span class="text-campus-600">Kampus</span></span>
+            </div>
+            <span class="text-xs font-medium text-slate-500">Jual-Beli • Tawar • Barter Mahasiswa</span>
+        </div>
+
+        <!-- Centered Login Card -->
+        <div class="flex-grow flex items-center justify-center px-4 py-8">
+            <div class="bg-white rounded-2xl max-w-md w-full shadow-lg border border-slate-200 p-6 sm:p-8">
+                <div class="w-11 h-11 rounded-2xl bg-campus-50 border border-campus-100 text-campus-600 flex items-center justify-center mb-4">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+
+                <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Masuk ke Lapak Kampus</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    Silakan masuk menggunakan email dan password untuk membuka halaman utama.
+                </p>
+
+                <form onsubmit="handleEmailLogin(event)" class="mt-6 space-y-4">
+                    <div>
+                        <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Mahasiswa</label>
+                        <input type="email" id="login-email" required placeholder="nama@student.kampus.ac.id" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:border-campus-600">
+                    </div>
+
+                    <div>
+                        <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600 focus:border-campus-600">
+                    </div>
+
+                    <button type="submit" class="w-full bg-campus-600 hover:bg-campus-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-colors shadow-xs">
+                        Masuk ke Home
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Minimal Login Footer -->
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-slate-400">
+            Lapak Kampus — Pasar Barang Bekas & Barter Antarmahasiswa
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN HOME PAGE VIEW (SHOWN AFTER LOGIN)                              -->
+    <!-- ===================================================================== -->
+    <div id="home-page" class="hidden flex-col min-h-screen">
+        <!-- Clean Top Navigation Bar -->
+        <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <!-- Brand Logo -->
+                <button type="button" onclick="resetAllFilters()" class="flex items-center gap-2 flex-shrink-0 text-left">
+                    <div class="w-9 h-9 rounded-xl bg-campus-600 flex items-center justify-center text-white">
+                        <i data-lucide="store" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-extrabold text-lg tracking-tight text-slate-900">Lapak <span class="text-campus-600">Kampus</span></span>
+                </button>
+
+                <!-- Desktop Search Bar -->
+                <div class="hidden md:block flex-grow max-w-md mx-4 relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input-desktop" oninput="syncSearch(this.value)" placeholder="Cari buku, kalkulator, meja kost..." class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent focus:border-campus-600 focus:bg-white rounded-xl text-sm focus:outline-none transition-all">
+                </div>
+
+                <!-- Right Controls -->
+                <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+                    <button type="button" onclick="handleOpenPostModal()" class="inline-flex items-center gap-1.5 bg-campus-600 hover:bg-campus-700 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition-colors">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Jual Barang</span>
+                    </button>
+
+                    <!-- Auth State Container -->
+                    <div id="nav-auth-container"></div>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="md:hidden px-4 pb-3">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input-mobile" oninput="syncSearch(this.value)" placeholder="Cari barang bekas mahasiswa..." class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent focus:border-campus-600 focus:bg-white rounded-xl text-sm focus:outline-none transition-all">
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+            <!-- Simple Clean Header Banner -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                        Lapak Kampus — Pasar Barang Bekas & Barter Mahasiswa
+                    </h1>
+                    <p class="text-slate-500 text-xs sm:text-sm max-w-xl">
+                        Jual beli, tawar harga, atau tukar barang kebutuhan kuliah langsung dengan sesama mahasiswa via WhatsApp.
+                    </p>
+                </div>
+                <div id="user-pill-info" class="hidden sm:flex items-center gap-2 bg-campus-50 border border-campus-100 px-3.5 py-2 rounded-xl text-xs text-campus-800 flex-shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-campus-600"></span>
+                    <span>Akun: <strong id="hero-user-email">-</strong></span>
+                </div>
+            </section>
+
+            <!-- Compact Category & Filter Bar -->
+            <section class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+                <!-- Category Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills"></div>
+
+                <!-- Simple Filters -->
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <select id="status-filter" onchange="renderCatalog()" class="bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-campus-600">
+                        <option value="available">Tersedia</option>
+                        <option value="all">Semua Status</option>
+                        <option value="sold">Terjual</option>
+                        <option value="mine">Barang Saya</option>
+                    </select>
+
+                    <select id="sort-select" onchange="renderCatalog()" class="bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-campus-600">
+                        <option value="newest">Terbaru</option>
+                        <option value="price_asc">Termurah</option>
+                        <option value="price_desc">Termahal</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Results Counter & Reset -->
+            <div class="flex items-center justify-between mb-4 text-xs text-slate-500">
+                <span id="results-count">Menampilkan 0 barang</span>
+                <button type="button" id="clear-filters-btn" onclick="resetAllFilters()" class="hidden text-campus-600 hover:underline font-semibold">
+                    Reset Filter
+                </button>
+            </div>
+
+            <!-- Clean Product Grid -->
+            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center my-4">
+                <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="package-open" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">Barang tidak ditemukan</h3>
+                <p class="text-slate-500 text-xs max-w-sm mx-auto mt-1">Coba gunakan kata kunci lain atau tampilkan semua kategori barang.</p>
+                <button type="button" onclick="resetAllFilters()" class="mt-4 bg-campus-600 hover:bg-campus-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">
+                    Tampilkan Semua
+                </button>
+            </div>
+        </main>
+
+        <!-- Minimal Footer -->
+        <footer class="bg-white border-t border-slate-200 mt-10">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <p><strong class="text-slate-700">Lapak Kampus</strong> — Platform Jual-Beli, Tawar & Barter Mahasiswa</p>
+                <button type="button" onclick="resetDemoData()" class="text-slate-500 hover:text-campus-600 underline underline-offset-2">
+                    Reset Data Demo
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: DETAIL BARANG + WHATSAPP + TAWAR/BARTER + OWNER ACTIONS      -->
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: SIMPLE EMAIL & PASSWORD DEMO LOGIN                           -->
+    <!-- ===================================================================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 pt-6 pb-4 flex items-start justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Masuk ke Lapak Kampus</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Gunakan email & password apa saja untuk demo</p>
+                </div>
+                <button type="button" onclick="closeAuthModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleEmailLogin(event)" class="px-6 pb-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email Mahasiswa</label>
+                    <input type="email" id="login-email" required placeholder="nama@student.kampus.ac.id" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600">
+                </div>
+
+                <button type="submit" class="w-full bg-campus-600 hover:bg-campus-700 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors">
+                    Masuk
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: DETAIL BARANG + WHATSAPP + TAWAR/BARTER + OWNER ACTIONS      -->
+    <!-- ===================================================================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] flex flex-col">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span id="detail-category-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Kategori</span>
+                    <span id="detail-status-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold">Tersedia</span>
+                </div>
+                <button type="button" onclick="closeDetailModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto p-5 sm:p-6 space-y-6" id="detail-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: PASANG / EDIT BARANG                                         -->
+    <!-- ===================================================================== -->
+    <div id="post-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 id="post-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">Jual / Pasang Barang</h3>
+                <button type="button" onclick="closePostModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="item-form" onsubmit="handleSaveItem(event)" class="overflow-y-auto p-6 space-y-4">
+                <input type="hidden" id="form-item-id">
+
+                <!-- Photo Upload & Quick Sample -->
+                <div class="flex items-center gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <img id="form-image-preview" src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80" alt="Preview" class="w-24 h-24 rounded-xl object-cover border border-slate-200 flex-shrink-0 bg-white">
+                    <div class="space-y-2 flex-grow">
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                            <i data-lucide="image-plus" class="w-3.5 h-3.5 text-campus-600"></i>
+                            <span>Pilih Foto Barang</span>
+                            <input type="file" id="form-image-file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                        </label>
+                        <div class="flex flex-wrap gap-1.5" id="preset-photo-buttons"></div>
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Barang *</label>
+                    <input type="text" id="form-title" required maxlength="80" placeholder="Contoh: Buku Kalkulus Purcell Edisi 9" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600">
+                </div>
+
+                <!-- Category & Condition -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                        <select id="form-category" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-campus-600">
+                            <option value="Elektronik">Elektronik</option>
+                            <option value="Buku & Modul">Buku & Modul</option>
+                            <option value="Perabot Kost">Perabot Kost</option>
+                            <option value="Kendaraan & Hobi">Kendaraan & Hobi</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kondisi *</label>
+                        <select id="form-condition" required class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-campus-600">
+                            <option value="Seperti Baru">Seperti Baru</option>
+                            <option value="Mulus">Mulus</option>
+                            <option value="Layak Pakai">Layak Pakai</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Price & WhatsApp -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Harga (Rp) *</label>
+                        <input type="number" id="form-price" required min="0" step="1000" placeholder="75000 (0 jika khusus barter)" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp *</label>
+                        <input type="tel" id="form-wa" required placeholder="081234567890" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600">
+                    </div>
+                </div>
+
+                <!-- Toggles -->
+                <div class="flex flex-wrap gap-5 pt-1">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                        <input type="checkbox" id="form-nego" checked class="w-4 h-4 rounded text-campus-600">
+                        <span>Bisa Nego</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                        <input type="checkbox" id="form-barter" class="w-4 h-4 rounded text-amber-600">
+                        <span>Terima Barter</span>
+                    </label>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi & Lokasi COD *</label>
+                    <textarea id="form-description" required rows="3" placeholder="Jelaskan kondisi barang, kelengkapan, atau barang barter yang dicari..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-campus-600"></textarea>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-200">
+                    <button type="button" onclick="closePostModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-campus-600 hover:bg-campus-700 text-white text-xs sm:text-sm font-semibold">
+                        Simpan Barang
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CONSTANTS & INITIAL SEED DATA
+        // =========================================================================
+        const STORAGE_ITEMS_KEY = 'lapak_kampus_items_v1';
+        const STORAGE_USER_KEY = 'lapak_kampus_user_v1';
+
+        const CATEGORIES = [
+            'Semua',
+            'Elektronik',
+            'Buku & Modul',
+            'Perabot Kost',
+            'Kendaraan & Hobi',
+            'Lainnya'
+        ];
+
+        const PRESET_PHOTOS = [
+            { label: 'Buku', url: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=700&q=80' },
+            { label: 'Gadget', url: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=700&q=80' },
+            { label: 'Lampu Kost', url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80' },
+            { label: 'Tas', url: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80' }
+        ];
+
+        const INITIAL_ITEMS = [
+            {
+                id: 'item_1',
+                title: 'Buku Kalkulus Purcell Edisi 9 (Jilid 1 & 2)',
+                category: 'Buku & Modul',
+                price: 85000,
+                condition: 'Mulus',
+                allowNego: true,
+                allowBarter: true,
+                status: 'available',
+                description: 'Buku pegangan wajib TPB / Semester 1-2. Halaman lengkap, tidak ada yang robek. Bisa barter dengan buku Algoritma & Struktur Data.',
+                image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=700&q=80',
+                sellerEmail: 'dimas.pratama@student.ac.id',
+                sellerName: 'Dimas Pratama',
+                sellerWa: '081288990011',
+                createdAt: Date.now() - 1000 * 60 * 60 * 2,
+                offers: [
+                    {
+                        id: 'off_101',
+                        buyerName: 'Rina',
+                        type: 'nego',
+                        offerPrice: 70000,
+                        message: '70rb boleh kak? Ketemuan besok di Perpustakaan.',
+                        createdAt: '2 jam lalu'
+                    }
+                ]
+            },
+            {
+                id: 'item_2',
+                title: 'Kalkulator Scientific Casio fx-991EX Original',
+                category: 'Elektronik',
+                price: 195000,
+                condition: 'Seperti Baru',
+                allowNego: true,
+                allowBarter: false,
+                status: 'available',
+                description: 'Dipakai cuma 1 semester untuk Statistika. Tutup geser lengkap dan baterai awet. COD area Gedung Teknik.',
+                image: 'https://images.unsplash.com/photo-1587145820266-a5951ee6f620?auto=format&fit=crop&w=700&q=80',
+                sellerEmail: 'nadia.putri@student.ac.id',
+                sellerName: 'Nadia Putri',
+                sellerWa: '081377665544',
+                createdAt: Date.now() - 1000 * 60 * 60 * 5,
+                offers: []
+            },
+            {
+                id: 'item_3',
+                title: 'Lampu Belajar Meja LED Minimalis Anak Kost',
+                category: 'Perabot Kost',
+                price: 55000,
+                condition: 'Seperti Baru',
+                allowNego: false,
+                allowBarter: true,
+                status: 'available',
+                description: 'Lampu meja rechargeable 3 mode cahaya, cocok untuk nugas malam di kost. Terima barter dengan stand laptop aluminium.',
+                image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80',
+                sellerEmail: 'kevin.wijaya@student.ac.id',
+                sellerName: 'Kevin Wijaya',
+                sellerWa: '085711223344',
+                createdAt: Date.now() - 1000 * 60 * 60 * 12,
+                offers: [
+                    {
+                        id: 'off_102',
+                        buyerName: 'Aldi',
+                        type: 'barter',
+                        barterItem: 'Stand Laptop Aluminium Lipat',
+                        message: 'Saya ada stand laptop mulus nih, mau barter?',
+                        createdAt: '5 jam lalu'
+                    }
+                ]
+            },
+            {
+                id: 'item_4',
+                title: 'Keyboard Mechanical 65% Red Switch (Silent)',
+                category: 'Elektronik',
+                price: 260000,
+                condition: 'Mulus',
+                allowNego: true,
+                allowBarter: true,
+                status: 'available',
+                description: 'Enak buat ngoding dan ngetik skripsi, switch merah empuk dan tidak berisik. Fullset box dan kabel Type-C.',
+                image: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=700&q=80',
+                sellerEmail: 'nadia.putri@student.ac.id',
+                sellerName: 'Nadia Putri',
+                sellerWa: '081377665544',
+                createdAt: Date.now() - 1000 * 60 * 60 * 24,
+                offers: []
+            },
+            {
+                id: 'item_5',
+                title: 'Tas Ransel Laptop 15.6 Inch Anti Air',
+                category: 'Lainnya',
+                price: 110000,
+                condition: 'Mulus',
+                allowNego: true,
+                allowBarter: false,
+                status: 'available',
+                description: 'Muat laptop 15.6 inch, charger, dan buku tebal. Resleting lancar semua, busa punggung masih tebal.',
+                image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80',
+                sellerEmail: 'bagas.santoso@student.ac.id',
+                sellerName: 'Bagas Santoso',
+                sellerWa: '081299887766',
+                createdAt: Date.now() - 1000 * 60 * 60 * 36,
+                offers: []
+            },
+            {
+                id: 'item_6',
+                title: 'Rice Cooker Mini 1.2L Low Watt Pindahan Kost',
+                category: 'Perabot Kost',
+                price: 125000,
+                condition: 'Layak Pakai',
+                allowNego: false,
+                allowBarter: false,
+                status: 'sold',
+                description: 'Daya 300W aman buat listrik kost token. Panci anti lengket masih bagus, bonus centong nasi.',
+                image: 'https://images.unsplash.com/photo-1585515320310-259814833e62?auto=format&fit=crop&w=700&q=80',
+                sellerEmail: 'dimas.pratama@student.ac.id',
+                sellerName: 'Dimas Pratama',
+                sellerWa: '081288990011',
+                createdAt: Date.now() - 1000 * 60 * 60 * 72,
+                offers: []
+            }
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        let items = [];
+        let currentUser = null; // { email, name }
+        let selectedCategory = 'Semua';
+        let searchQuery = '';
+        let currentUploadedImage = PRESET_PHOTOS[0].url;
+
+        // =========================================================================
+        // 3. INITIALIZATION & STORAGE
+        // =========================================================================
+        function initApp() {
+            try {
+                const savedItems = localStorage.getItem(STORAGE_ITEMS_KEY);
+                items = savedItems ? JSON.parse(savedItems) : [...INITIAL_ITEMS];
+                if (!savedItems) saveItemsToStorage();
+
+                const savedUser = localStorage.getItem(STORAGE_USER_KEY);
+                if (savedUser) currentUser = JSON.parse(savedUser);
+            } catch (e) {
+                items = [...INITIAL_ITEMS];
+            }
+
+            renderPresetPhotoButtons();
+            renderCategoryPills();
+            syncPageView();
+            updateAuthUI();
+            renderCatalog();
+            lucide.createIcons();
+        }
+
+        function syncPageView() {
+            const loginPage = document.getElementById('login-page');
+            const homePage = document.getElementById('home-page');
+
+            if (currentUser) {
+                loginPage.classList.add('hidden');
+                homePage.classList.remove('hidden');
+                homePage.classList.add('flex');
+            } else {
+                homePage.classList.add('hidden');
+                homePage.classList.remove('flex');
+                loginPage.classList.remove('hidden');
+            }
+        }
+
+        function saveItemsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items));
+            } catch (e) {
+                showToast('Penyimpanan penuh.', 'warning');
+            }
+        }
+
+        function saveUserToStorage() {
+            try {
+                if (currentUser) {
+                    localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(currentUser));
+                } else {
+                    localStorage.removeItem(STORAGE_USER_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function resetDemoData() {
+            items = JSON.parse(JSON.stringify(INITIAL_ITEMS));
+            saveItemsToStorage();
+            renderCatalog();
+            showToast('Data demo dikembalikan ke awal.', 'success');
+        }
+
+        // =========================================================================
+        // 4. SEPARATE PAGE EMAIL & PASSWORD AUTHENTICATION
+        // =========================================================================
+        function handleEmailLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            if (!email || !password) return;
+
+            // Derive a friendly display name from the email prefix
+            const prefix = email.split('@')[0].replace(/[._-]+/g, ' ');
+            const formattedName = prefix
+                .split(' ')
+                .filter(Boolean)
+                .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+                .join(' ');
+
+            currentUser = {
+                email,
+                name: formattedName || 'Mahasiswa'
+            };
+
+            saveUserToStorage();
+            syncPageView();
+            updateAuthUI();
+            renderCatalog();
+            e.target.reset();
+            showToast(`Selamat datang di Home, ${currentUser.name}!`, 'success');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            saveUserToStorage();
+            closeDetailModal();
+            closePostModal();
+            if (document.getElementById('status-filter').value === 'mine') {
+                document.getElementById('status-filter').value = 'available';
+            }
+            syncPageView();
+            updateAuthUI();
+            lucide.createIcons();
+            showToast('Anda telah keluar ke halaman login.', 'info');
+        }
+
+        function updateAuthUI() {
+            const navContainer = document.getElementById('nav-auth-container');
+            const heroPill = document.getElementById('user-pill-info');
+
+            if (currentUser) {
+                navContainer.innerHTML = `
+                    <div class="flex items-center gap-1.5">
+                        <span class="hidden sm:inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold max-w-[170px] truncate" title="${escapeHtml(currentUser.email)}">
+                            <i data-lucide="user" class="w-3.5 h-3.5 text-campus-600 flex-shrink-0"></i>
+                            <span class="truncate">${escapeHtml(currentUser.name)}</span>
+                        </span>
+                        <button type="button" onclick="logoutUser()" title="Keluar" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 text-xs font-semibold transition-colors">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span>Keluar</span>
+                        </button>
+                    </div>
+                `;
+                heroPill.classList.remove('hidden');
+                heroPill.classList.add('flex');
+                document.getElementById('hero-user-email').textContent = currentUser.email;
+            } else {
+                navContainer.innerHTML = '';
+                heroPill.classList.add('hidden');
+                heroPill.classList.remove('flex');
+            }
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 5. CATALOG RENDERING, SEARCH & FILTERS
+        // =========================================================================
+        function syncSearch(val) {
+            searchQuery = val;
+            document.getElementById('search-input-desktop').value = val;
+            document.getElementById('search-input-mobile').value = val;
+            renderCatalog();
+        }
+
+        function renderCategoryPills() {
+            const container = document.getElementById('category-pills');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = cat === selectedCategory;
+                return `
+                    <button type="button" onclick="selectCategory('${cat}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                        isActive
+                            ? 'bg-campus-600 text-white'
+                            : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                    }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            renderCategoryPills();
+            renderCatalog();
+        }
+
+        function resetAllFilters() {
+            selectedCategory = 'Semua';
+            syncSearch('');
+            document.getElementById('status-filter').value = 'available';
+            document.getElementById('sort-select').value = 'newest';
+            renderCategoryPills();
+            renderCatalog();
+        }
+
+        function formatRupiah(num) {
+            if (num === 0) return 'Khusus Barter';
+            return 'Rp ' + Number(num).toLocaleString('id-ID');
+        }
+
+        function renderCatalog() {
+            const q = searchQuery.toLowerCase().trim();
+            const statusFilter = document.getElementById('status-filter').value;
+            const sortBy = document.getElementById('sort-select').value;
+
+            let filtered = items.filter(item => {
+                if (selectedCategory !== 'Semua' && item.category !== selectedCategory) return false;
+
+                if (statusFilter === 'mine') {
+                    if (!currentUser || item.sellerEmail !== currentUser.email) return false;
+                } else if (statusFilter !== 'all' && item.status !== statusFilter) {
+                    return false;
+                }
+
+                if (q) {
+                    const text = `${item.title} ${item.description} ${item.category} ${item.sellerName}`.toLowerCase();
+                    if (!text.includes(q)) return false;
+                }
+
+                return true;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortBy === 'price_asc') return a.price - b.price;
+                if (sortBy === 'price_desc') return b.price - a.price;
+                return b.createdAt - a.createdAt;
+            });
+
+            const isFiltered = selectedCategory !== 'Semua' || q !== '' || statusFilter !== 'available';
+            const clearBtn = document.getElementById('clear-filters-btn');
+            clearBtn.classList.toggle('hidden', !isFiltered);
+
+            document.getElementById('results-count').textContent = `Menampilkan ${filtered.length} barang`;
+
+            const grid = document.getElementById('catalog-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => {
+                const isSold = item.status === 'sold';
+                const isMine = currentUser && item.sellerEmail === currentUser.email;
+
+                return `
+                    <article onclick="openDetailModal('${item.id}')" class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-md transition-all cursor-pointer flex flex-col justify-between ${isSold ? 'opacity-75' : ''}">
+                        <div>
+                            <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                                <img src="${item.image}" alt="${escapeHtml(item.title)}" onerror="this.src='https://placehold.co/600x450/e2e8f0/475569?text=Foto+Barang'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${isSold ? 'grayscale' : ''}">
+                                
+                                <div class="absolute top-2.5 left-2.5 flex gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                                        isSold ? 'bg-slate-900 text-white' : 'bg-emerald-500 text-white'
+                                    }">
+                                        ${isSold ? 'Terjual' : 'Tersedia'}
+                                    </span>
+                                    ${isMine ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-campus-600 text-white">Milikmu</span>` : ''}
+                                </div>
+                            </div>
+
+                            <div class="p-4">
+                                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 mb-1">
+                                    <span class="font-semibold text-campus-600">${item.category}</span>
+                                    <span>${item.condition}</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-sm line-clamp-2 group-hover:text-campus-600 transition-colors">
+                                    ${escapeHtml(item.title)}
+                                </h3>
+                                <p class="text-base font-extrabold text-slate-900 mt-2 ${isSold ? 'line-through text-slate-400' : ''}">
+                                    ${formatRupiah(item.price)}
+                                </p>
+                                <div class="flex flex-wrap gap-1.5 mt-2.5">
+                                    ${item.allowNego ? `<span class="px-2 py-0.5 rounded bg-campus-50 text-campus-700 text-[10px] font-semibold">Bisa Nego</span>` : ''}
+                                    ${item.allowBarter ? `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-semibold">Barter</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span class="truncate font-medium text-slate-700">${escapeHtml(item.sellerName)}</span>
+                            <span class="text-campus-600 font-semibold flex-shrink-0">Detail &rarr;</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 6. DETAIL MODAL, WHATSAPP, TAWAR/BARTER & OWNER CONTROLS
+        // =========================================================================
+        function openDetailModal(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const isSold = item.status === 'sold';
+            const isMine = currentUser && item.sellerEmail === currentUser.email;
+
+            document.getElementById('detail-category-badge').textContent = item.category;
+            const statusBadge = document.getElementById('detail-status-badge');
+            statusBadge.textContent = isSold ? 'Terjual' : 'Tersedia';
+            statusBadge.className = `px-2.5 py-1 rounded-lg text-xs font-bold ${
+                isSold ? 'bg-slate-200 text-slate-700' : 'bg-emerald-100 text-emerald-800'
+            }`;
+
+            const cleanPhone = formatPhoneForWa(item.sellerWa);
+            const waText = encodeURIComponent(
+                `Halo ${item.sellerName}, saya tertarik dengan "${item.title}" (${formatRupiah(item.price)}) di Lapak Kampus. Masih tersedia?`
+            );
+            const waUrl = `https://wa.me/${cleanPhone}?text=${waText}`;
+            const offers = item.offers || [];
+
+            const body = document.getElementById('detail-modal-body');
+            body.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                    <!-- Photo -->
+                    <div class="md:col-span-5">
+                        <div class="aspect-square rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+                            <img src="${item.image}" alt="${escapeHtml(item.title)}" onerror="this.src='https://placehold.co/600x600/e2e8f0/475569?text=Foto+Barang'" class="w-full h-full object-cover ${isSold ? 'grayscale' : ''}">
+                        </div>
+                    </div>
+
+                    <!-- Info & Actions -->
+                    <div class="md:col-span-7 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-900">${escapeHtml(item.title)}</h2>
+                            <div class="flex flex-wrap items-center gap-2 mt-2">
+                                <span class="text-xl font-extrabold text-campus-700">${formatRupiah(item.price)}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-medium">${item.condition}</span>
+                                ${item.allowNego ? `<span class="px-2 py-0.5 rounded bg-campus-50 text-campus-700 text-xs font-semibold">Bisa Nego</span>` : ''}
+                                ${item.allowBarter ? `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-xs font-semibold">Terima Barter</span>` : ''}
+                            </div>
+
+                            <p class="text-sm text-slate-600 leading-relaxed mt-4 whitespace-pre-line">${escapeHtml(item.description)}</p>
+
+                            <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                                <div>
+                                    <p class="font-bold text-slate-800">${escapeHtml(item.sellerName)}</p>
+                                    <p class="text-slate-500">${escapeHtml(item.sellerEmail)}</p>
+                                </div>
+                                <span class="font-semibold text-slate-700">${escapeHtml(item.sellerWa)}</span>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="pt-3 border-t border-slate-200">
+                            ${isMine ? `
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button type="button" onclick="openEditItemModal('${item.id}')" class="py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold">
+                                        Edit
+                                    </button>
+                                    <button type="button" onclick="toggleSoldStatus('${item.id}')" class="py-2.5 px-3 rounded-xl ${
+                                        isSold ? 'bg-emerald-600 text-white' : 'bg-amber-400 text-slate-900'
+                                    } text-xs font-bold">
+                                        ${isSold ? 'Tandai Tersedia' : 'Tandai Terjual'}
+                                    </button>
+                                    <button type="button" onclick="deleteItem('${item.id}')" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                                        Hapus
+                                    </button>
+                                </div>
+                            ` : `
+                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition-colors">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                    <span>Hubungi Penjual via WhatsApp</span>
+                                </a>
+                            `}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tawar & Barter Section -->
+                ${(item.allowNego || item.allowBarter || offers.length > 0) ? `
+                    <div class="border-t border-slate-200 pt-5 space-y-4">
+                        <h3 class="text-sm font-extrabold text-slate-900">Tawar Harga & Penawaran Barter (${offers.length})</h3>
+
+                        ${(!isSold && !isMine && (item.allowNego || item.allowBarter)) ? `
+                            <form onsubmit="handleSubmitOffer(event, '${item.id}')" class="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                <div class="sm:col-span-3">
+                                    <select id="offer-type" onchange="toggleOfferTypeFields()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                                        ${item.allowNego ? `<option value="nego">Tawar Harga</option>` : ''}
+                                        ${item.allowBarter ? `<option value="barter">Ajukan Barter</option>` : ''}
+                                    </select>
+                                </div>
+                                <div id="offer-price-group" class="sm:col-span-3 ${item.allowNego ? '' : 'hidden'}">
+                                    <input type="number" id="offer-price" min="0" step="1000" placeholder="Nominal Rp" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                                </div>
+                                <div id="offer-barter-group" class="sm:col-span-3 ${!item.allowNego && item.allowBarter ? '' : 'hidden'}">
+                                    <input type="text" id="offer-barter-item" placeholder="Barang tukaran" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <input type="text" id="offer-message" required placeholder="Pesan singkat..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <button type="submit" class="w-full h-full bg-campus-600 hover:bg-campus-700 text-white font-bold py-2 px-3 rounded-xl text-xs">
+                                        Kirim
+                                    </button>
+                                </div>
+                            </form>
+                        ` : ''}
+
+                        <div class="space-y-2">
+                            ${offers.length === 0 ? `
+                                <p class="text-xs text-slate-400">Belum ada penawaran masuk.</p>
+                            ` : offers.map(off => `
+                                <div class="p-3 rounded-xl border border-slate-200 flex items-start justify-between gap-3 text-xs">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold text-slate-900">${escapeHtml(off.buyerName)}</span>
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                                off.type === 'barter' ? 'bg-amber-100 text-amber-800' : 'bg-campus-100 text-campus-700'
+                                            }">
+                                                ${off.type === 'barter' ? 'Barter' : 'Nego'}
+                                            </span>
+                                            <span class="font-bold text-campus-700">
+                                                ${off.type === 'barter' ? escapeHtml(off.barterItem) : formatRupiah(off.offerPrice)}
+                                            </span>
+                                        </div>
+                                        <p class="text-slate-600 mt-1">${escapeHtml(off.message)}</p>
+                                    </div>
+                                    <span class="text-[11px] text-slate-400 flex-shrink-0">${off.createdAt}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        function toggleOfferTypeFields() {
+            const type = document.getElementById('offer-type').value;
+            document.getElementById('offer-price-group').classList.toggle('hidden', type === 'barter');
+            document.getElementById('offer-barter-group').classList.toggle('hidden', type !== 'barter');
+        }
+
+        function handleSubmitOffer(e, itemId) {
+            e.preventDefault();
+            if (!currentUser) {
+                showToast('Masuk terlebih dahulu untuk mengirim penawaran.', 'warning');
+                openAuthModal();
+                return;
+            }
+
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const type = document.getElementById('offer-type').value;
+            const offerPrice = Number(document.getElementById('offer-price')?.value || 0);
+            const barterItem = document.getElementById('offer-barter-item')?.value.trim() || '';
+            const message = document.getElementById('offer-message').value.trim();
+
+            if (type === 'nego' && (!offerPrice || offerPrice <= 0)) {
+                showToast('Masukkan nominal harga tawaran.', 'warning');
+                return;
+            }
+            if (type === 'barter' && !barterItem) {
+                showToast('Tuliskan barang yang ditawarkan untuk barter.', 'warning');
+                return;
+            }
+
+            if (!item.offers) item.offers = [];
+            item.offers.unshift({
+                id: 'off_' + Date.now(),
+                buyerName: currentUser.name,
+                type,
+                offerPrice,
+                barterItem,
+                message,
+                createdAt: 'Baru saja'
+            });
+
+            saveItemsToStorage();
+            openDetailModal(itemId);
+            showToast('Penawaran terkirim!', 'success');
+        }
+
+        // =========================================================================
+        // 7. POST, EDIT, MARK SOLD & DELETE ITEM
+        // =========================================================================
+        function renderPresetPhotoButtons() {
+            const container = document.getElementById('preset-photo-buttons');
+            container.innerHTML = PRESET_PHOTOS.map(p => `
+                <button type="button" onclick="selectPresetPhoto('${p.url}')" class="px-2 py-1 rounded-md bg-white hover:bg-campus-50 border border-slate-200 text-[11px] text-slate-600">
+                    ${p.label}
+                </button>
+            `).join('');
+        }
+
+        function selectPresetPhoto(url) {
+            currentUploadedImage = url;
+            document.getElementById('form-image-preview').src = url;
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 3 * 1024 * 1024) {
+                showToast('Ukuran foto maksimal 3MB.', 'warning');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                currentUploadedImage = event.target.result;
+                document.getElementById('form-image-preview').src = currentUploadedImage;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleOpenPostModal() {
+            if (!currentUser) {
+                syncPageView();
+                return;
+            }
+
+            document.getElementById('post-modal-title').textContent = 'Jual / Pasang Barang';
+            document.getElementById('item-form').reset();
+            document.getElementById('form-item-id').value = '';
+            document.getElementById('form-nego').checked = true;
+            document.getElementById('form-barter').checked = false;
+
+            currentUploadedImage = PRESET_PHOTOS[0].url;
+            document.getElementById('form-image-preview').src = currentUploadedImage;
+
+            document.getElementById('post-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openEditItemModal(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item || !currentUser || item.sellerEmail !== currentUser.email) return;
+
+            closeDetailModal();
+            document.getElementById('post-modal-title').textContent = 'Edit Barang';
+            document.getElementById('form-item-id').value = item.id;
+            document.getElementById('form-title').value = item.title;
+            document.getElementById('form-category').value = item.category;
+            document.getElementById('form-condition').value = item.condition;
+            document.getElementById('form-price').value = item.price;
+            document.getElementById('form-wa').value = item.sellerWa;
+            document.getElementById('form-nego').checked = item.allowNego;
+            document.getElementById('form-barter').checked = item.allowBarter;
+            document.getElementById('form-description').value = item.description;
+
+            currentUploadedImage = item.image;
+            document.getElementById('form-image-preview').src = item.image;
+
+            document.getElementById('post-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePostModal() {
+            document.getElementById('post-modal').classList.add('hidden');
+        }
+
+        function handleSaveItem(e) {
+            e.preventDefault();
+            if (!currentUser) {
+                syncPageView();
+                return;
+            }
+
+            const editId = document.getElementById('form-item-id').value;
+            const title = document.getElementById('form-title').value.trim();
+            const category = document.getElementById('form-category').value;
+            const condition = document.getElementById('form-condition').value;
+            const price = Number(document.getElementById('form-price').value);
+            const sellerWa = document.getElementById('form-wa').value.trim();
+            const allowNego = document.getElementById('form-nego').checked;
+            const allowBarter = document.getElementById('form-barter').checked;
+            const description = document.getElementById('form-description').value.trim();
+
+            if (editId) {
+                const idx = items.findIndex(i => i.id === editId);
+                if (idx !== -1 && items[idx].sellerEmail === currentUser.email) {
+                    items[idx] = {
+                        ...items[idx],
+                        title,
+                        category,
+                        condition,
+                        price,
+                        sellerWa,
+                        allowNego,
+                        allowBarter,
+                        description,
+                        image: currentUploadedImage
+                    };
+                    showToast('Barang diperbarui!', 'success');
+                }
+            } else {
+                items.unshift({
+                    id: 'item_' + Date.now(),
+                    title,
+                    category,
+                    price,
+                    condition,
+                    allowNego,
+                    allowBarter,
+                    status: 'available',
+                    description,
+                    image: currentUploadedImage,
+                    sellerEmail: currentUser.email,
+                    sellerName: currentUser.name,
+                    sellerWa,
+                    createdAt: Date.now(),
+                    offers: []
+                });
+                showToast('Barang berhasil ditambahkan!', 'success');
+            }
+
+            saveItemsToStorage();
+            renderCatalog();
+            closePostModal();
+        }
+
+        function toggleSoldStatus(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item || !currentUser || item.sellerEmail !== currentUser.email) return;
+
+            item.status = item.status === 'sold' ? 'available' : 'sold';
+            saveItemsToStorage();
+            renderCatalog();
+            openDetailModal(itemId);
+            showToast(item.status === 'sold' ? 'Ditandai terjual.' : 'Ditandai tersedia.', 'success');
+        }
+
+        function deleteItem(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item || !currentUser || item.sellerEmail !== currentUser.email) return;
+
+            items = items.filter(i => i.id !== itemId);
+            saveItemsToStorage();
+            renderCatalog();
+            closeDetailModal();
+            showToast('Barang dihapus.', 'info');
+        }
+
+        // =========================================================================
+        // 8. UTILITIES
+        // =========================================================================
+        function formatPhoneForWa(rawPhone) {
+            let digits = rawPhone.replace(/\D/g, '');
+            if (digits.startsWith('0')) {
+                digits = '62' + digits.slice(1);
+            }
+            return digits;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-slate-950',
+                info: 'bg-slate-900 text-white'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
